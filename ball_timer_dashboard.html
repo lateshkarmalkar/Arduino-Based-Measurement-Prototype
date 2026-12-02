@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Falling Ball Timer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230284c7%27/%3E%3Cpath d=%27M24 10v30a8 8 0 0 0 16 0V10%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2732%27 cy=%2738%27 r=%275%27 fill=%27%23fbbf24%27/%3E%3C/svg%3E">
+
+<style>
+:root{--navy:#0c4a6e;--navy2:#0369a1;--teal:#0284c7;--sky:#38bdf8;--amber:#f59e0b;--bg:#eaf5fc;--card:#fff;--ink:#0f2233;--mut:#5b7387;--line:#d3e5f2;--soft:#f1f8fd;--ok:#1f9d62;--bad:#e4572e}
+@media (prefers-color-scheme:dark){:root{--bg:#081a28;--card:#0f2a3f;--ink:#e6f2fb;--mut:#8db3cc;--line:#1d4764;--soft:#0b2336}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px "Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(100deg,#0369a1,#0284c7 60%,#0ea5e9);color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;height:50px;border-bottom:3px solid var(--sky);flex:none}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:26px;flex:none}
+.brand b{font-size:15px;display:block;line-height:1.1}.brand small{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#d7f0ff}
+.chip{display:flex;align-items:center;gap:7px;font-size:12px;padding:5px 12px;border-radius:14px;background:rgba(255,255,255,.1)}
+.dot{width:8px;height:8px;border-radius:50%;background:#8aa0b3}.chip.on .dot{background:#38e08a;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(56,224,138,.6)}80%,100%{box-shadow:0 0 0 7px rgba(56,224,138,0)}}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:6px;padding:7px 13px;border:1px solid transparent}
+.btn{background:var(--teal);color:#fff}.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;color:inherit;border-color:var(--line)}
+header .ghost{border-color:rgba(255,255,255,.3);color:#fff}
+header .btn{background:#fff;color:#0369a1}header .btn:disabled{opacity:.7}
+main{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(3,105,161,.08)}
+h2{margin:0 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700}
+label{display:block;font-size:11px;color:var(--mut);margin:8px 0 3px}label:first-of-type{margin-top:0}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus,select:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.side .data{flex:1;display:flex;flex-direction:column;min-height:0}
+.hint{font-size:11px;color:var(--mut);margin:8px 0 0;line-height:1.35}
+.sum{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:7px}
+.sum div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}.sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.center{display:grid;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr);gap:12px;min-height:0;min-width:0}
+.live{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;min-height:0}
+.live .col{display:flex;flex-direction:column;min-height:0}
+.stage{background:linear-gradient(180deg,#0c4a6e,#0369a1);border-radius:8px;display:flex;justify-content:center;align-items:center;padding:8px;min-height:0}
+.stage svg{height:100%;width:auto;max-width:100%}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.clocklbl{font-size:11px;color:var(--mut);margin:2px 0 8px;text-transform:uppercase;letter-spacing:.9px}
+.steps{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}
+.step{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:var(--soft);transition:.2s}
+.step i{font-style:normal;font-weight:700;font-size:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff}
+.step span{font-size:13px}.step small{display:block;color:var(--mut);font-size:11px}
+.step b{font-size:16px;font-variant-numeric:tabular-nums}
+.step.act{border-left-color:var(--amber);background:rgba(245,158,11,.13)}.step.act i{background:var(--amber);color:#1b1200}
+.step.done{border-left-color:var(--teal)}.step.done i{background:var(--teal)}
+.log{display:flex;flex-direction:column;min-height:0;padding:0}
+.log .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.log h2{margin:0}.mean{font-size:12px;color:var(--mut)}.mean b{color:var(--ink);font-variant-numeric:tabular-nums}
+.scroll{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--soft);font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);text-align:right;padding:8px 12px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr:first-child td{background:rgba(14,165,233,.10);font-weight:600}
+td.key{font-weight:700;color:var(--teal)}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}.tag.p{background:var(--ok)}.tag.f{background:var(--bad)}
+.empty{color:var(--mut);padding:18px 14px}
+@media(max-width:900px){body{overflow:auto}main{grid-template-columns:1fr}.center{grid-template-rows:auto auto}.live{grid-template-columns:1fr}.stage{height:300px}.steps{grid-template-rows:none;grid-auto-rows:56px}.log .scroll{max-height:320px}}
+</style></head><body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="12" y="2" width="10" height="30" rx="5" fill="none" stroke="#ffffff" stroke-width="2"/><circle cx="17" cy="21" r="3.6" fill="#fbbf24"/></svg>
+  <div><b>Falling Ball Timer</b><small>Two-sensor timing log</small></div>
+ </div>
+ <div class="chip" id="st"><span class="dot"></span><span id="sttxt">Not connected</span></div>
+ <button class="ghost" id="demo">Demo drop</button>
+ <button class="ghost" id="fs">Full screen</button>
+ <button class="btn" id="conn">Connect Arduino</button>
+</header>
+
+<main>
+ <aside class="side">
+  <div class="card"><h2>Sample</h2>
+   <label for="sid">Sample ID</label><input id="sid" value="S-001" autocomplete="off">
+   <label for="sel">Saved samples</label><select id="sel"></select>
+   <label for="note">Note</label><input id="note" placeholder="fluid, temperature, ball size">
+   <label>Accept range, between sensors (sec)</label>
+   <div class="two"><input id="lmin" type="number" step="0.001" placeholder="min"><input id="lmax" type="number" step="0.001" placeholder="max"></div>
+   <p class="hint">Leave empty for no pass or fail check.</p>
+  </div>
+  <div class="card data"><h2>Data</h2>
+   <div class="two"><button class="ghost" id="csv">Export CSV</button><button class="ghost" id="clr">Delete sample</button></div>
+   <p class="hint" id="msg">Connect needs Chrome or Edge at 9600 baud. Close the Arduino Serial Monitor first, because only one program can use the port.</p>
+   <div class="sum">
+    <div>Drops<b id="sn">0</b></div>
+    <div>Mean between sensors<b id="sm">-</b></div>
+    <div>Std deviation<b id="ss">-</b></div>
+   </div>
+  </div>
+ </aside>
+
+ <section class="center">
+  <div class="card live">
+   <div class="stage"><svg id="tube" viewBox="0 0 200 360" role="img" aria-label="Ball falling through a test tube past two sensors">
+    <defs><clipPath id="tclip"><path d="M73,14 L73,300 A27,27 0 0 0 127,300 L127,14 Z"/></clipPath>
+     <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".38"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".55"/></linearGradient></defs>
+    <path d="M73,14 L73,300 A27,27 0 0 0 127,300 L127,14 Z" fill="rgba(186,230,253,.08)"/>
+    <g clip-path="url(#tclip)"><rect x="70" y="66" width="60" height="270" fill="url(#liq)"/>
+     <ellipse cx="100" cy="66" rx="27" ry="3.6" fill="rgba(224,242,254,.55)"/></g>
+    <path d="M73,14 L73,300 A27,27 0 0 0 127,300 L127,14" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="68" y="9" width="64" height="8" rx="4" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+    <path d="M82,28 L82,290" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-linecap="round"/>
+    <g id="s1"><rect x="56" y="96" width="88" height="12" rx="4" fill="#6b7f92"/><text x="152" y="106" fill="#d7f0ff" font-size="12" font-weight="700">S1</text></g>
+    <g id="s2"><rect x="56" y="250" width="88" height="12" rx="4" fill="#6b7f92"/><text x="152" y="260" fill="#d7f0ff" font-size="12" font-weight="700">S2</text></g>
+    <circle id="ball" cx="100" cy="36" r="9" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/>
+   </svg></div>
+   <div class="col">
+    <h2>Live run &middot; <span id="cur"></span></h2>
+    <div class="clock" id="clock">0 min 0.000 sec</div>
+    <div class="clocklbl" id="clocklbl">Waiting for a drop</div>
+    <div class="steps">
+     <div class="step" id="p1"><i>1</i><span>Passing sensor 1<small>t1 to t2</small></span><b id="v12">-</b></div>
+     <div class="step" id="p2"><i>2</i><span>Between sensors<small>t2 to t3</small></span><b id="v23">-</b></div>
+     <div class="step" id="p3"><i>3</i><span>Passing sensor 2<small>t3 to t4</small></span><b id="v34">-</b></div>
+     <div class="step" id="p4"><i>&sum;</i><span>Total<small>t1 to t4</small></span><b id="v14">-</b></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="card log">
+   <div class="hd"><h2>Readings</h2><div class="mean" id="mean"></div></div>
+   <div class="scroll"><table id="tbl"></table><div class="empty" id="emp">No readings for this sample yet.</div></div>
+  </div>
+ </section>
+</main>
+
+<script>
+const KEY='ballTimerV2';let data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function fmt(ms){if(ms==null||isNaN(ms))return'-';const m=Math.floor(ms/60000),s=(ms%60000)/1000;return m+' min '+s.toFixed(3)+' sec'}
+const cur=()=>$('sid').value.trim()||'UNNAMED';
+function ensure(){const id=cur();if(!data[id])data[id]={note:'',lim:{},runs:[]};if(!data[id].lim)data[id].lim={};return data[id]}
+function verdict(s,ms){const l=s.lim||{};if(ms==null||(l.min==null&&l.max==null))return'n';const x=ms/1000;return((l.min!=null&&x<l.min)||(l.max!=null&&x>l.max))?'f':'p'}
+const HINT=$('msg').textContent;
+function say(t){$('msg').textContent=t||HINT}
+
+/* tube */
+const Y={top:36,s1:102,s2:256,end:313};let raf=0,live={t0:0,on:false,evt:false};
+const setBall=y=>$('ball').setAttribute('cy',y);
+const mark=(n,s)=>{$('p'+n).className='step'+(s?' '+s:'')};
+const sens=(g,on)=>document.querySelector('#'+g+' rect').setAttribute('fill',on?'#f59e0b':'#6b7f92');
+const lerp=(a,b,t)=>a+(b-a)*t;
+function clock(t,l){$('clock').textContent=t;if(l!=null)$('clocklbl').textContent=l}
+function fillTimes(r){$('v12').textContent=fmt(r.t12);$('v23').textContent=fmt(r.t23);$('v34').textContent=fmt(r.t34);$('v14').textContent=fmt(r.t14)}
+function clearTimes(){['v12','v23','v34','v14'].forEach(i=>$(i).textContent='-')}
+function resetStage(){cancelAnimationFrame(raf);[1,2,3,4].forEach(n=>mark(n,''));sens('s1',0);sens('s2',0);setBall(Y.top);live.on=false}
+function replay(r){
+ resetStage();clearTimes();
+ const d12=Math.max(400,Math.min(1500,r.t12||400)),d23=Math.max(900,Math.min(4500,r.t23||1000)),d34=Math.max(400,Math.min(1500,r.t34||400));
+ const seq=[{d:700,a:Y.top,b:Y.s1-4},{d:d12,a:Y.s1-4,b:Y.s1+14,on:'s1'},{d:d23,a:Y.s1+14,b:Y.s2-4},{d:d34,a:Y.s2-4,b:Y.s2+14,on:'s2'},{d:600,a:Y.s2+14,b:Y.end}];
+ let acc=0;seq.forEach(s=>{s.t0=acc;acc+=s.d});const start=performance.now();clock('0 min 0.000 sec','Replaying last drop');
+ (function f(now){const t=now-start,i=seq.findIndex(s=>t<s.t0+s.d);
+  if(i<0){fillTimes(r);clock(fmt(r.t14),'Last drop, total time');[1,2,3,4].forEach(n=>mark(n,'done'));sens('s1',0);sens('s2',0);return}
+  const s=seq[i];setBall(lerp(s.a,s.b,(t-s.t0)/s.d));sens('s1',s.on==='s1');sens('s2',s.on==='s2');
+  [1,2,3].forEach(n=>mark(n,n<i?'done':(n===i?'act':'')));raf=requestAnimationFrame(f)})(start)}
+function tick(){if(!live.on)return;clock(fmt(performance.now()-live.t0));raf=requestAnimationFrame(tick)}
+function onEvent(n){live.evt=true;
+ if(n===1){resetStage();clearTimes();live.on=true;live.t0=performance.now();clock(fmt(0),'Running');setBall(Y.s1+4);sens('s1',1);mark(1,'act');tick()}
+ if(n===2){sens('s1',0);mark(1,'done');mark(2,'act');setBall(Y.s1+30)}
+ if(n===3){mark(2,'done');mark(3,'act');sens('s2',1);setBall(Y.s2+4)}
+ if(n===4){live.on=false;sens('s2',0);mark(3,'done');setBall(Y.end);$('clocklbl').textContent='Complete'}}
+
+/* parsing */
+let pend={};
+function feedLine(line){
+ const e=line.match(/EVT\s*([1-4])/i);if(e){onEvent(+e[1]);return}
+ const m=line.match(/t(\d)\s*->\s*t(\d).*?:\s*(\d+)\s*min\s*([\d.]+)\s*sec/i);if(!m)return;
+ pend['t'+m[1]+m[2]]=Math.round((+m[3])*60000+parseFloat(m[4])*1000);
+ if(m[1]==='1'&&m[2]==='4'){const r={ts:Date.now(),t12:pend.t12,t23:pend.t23,t34:pend.t34,t14:pend.t14};pend={};
+  ensure().runs.push(r);save();render();
+  if(live.evt){live.evt=false;fillTimes(r);clock(fmt(r.t14),'Complete');[1,2,3,4].forEach(n=>mark(n,'done'))}else replay(r)}}
+
+/* serial */
+function setConn(on,txt){$('st').classList.toggle('on',on);$('sttxt').textContent=txt;$('conn').disabled=on}
+$('conn').onclick=async()=>{
+ if(!('serial' in navigator)){say('Open this file in Chrome or Edge to connect.');return}
+ try{const port=await navigator.serial.requestPort();await port.open({baudRate:9600});setConn(true,'Connected, 9600 baud');say('');
+  const dec=new TextDecoderStream();port.readable.pipeTo(dec.writable);const rd=dec.readable.getReader();let buf='';
+  while(true){const{value,done}=await rd.read();if(done)break;buf+=value;let i;while((i=buf.search(/\r?\n/))>=0){feedLine(buf.slice(0,i));buf=buf.slice(i).replace(/^\r?\n/,'')}}
+  setConn(false,'Not connected');
+ }catch(err){setConn(false,'Not connected');say('Port closed: '+err.message+'. Replug the USB cable and press Connect again.')}};
+$('demo').onclick=()=>{live.evt=false;const t=2000+Math.random()*3000;replay({t12:4,t23:Math.round(t),t34:3,t14:Math.round(t)+7})};
+
+/* render */
+function stat(a){const n=a.length;if(!n)return null;const m=a.reduce((x,y)=>x+y,0)/n;return{n,m,sd:n>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(n-1)):0}}
+function render(){
+ const id=cur(),s=data[id]||{runs:[],note:'',lim:{}},l=s.lim||{};$('cur').textContent=id;
+ if(document.activeElement!==$('note'))$('note').value=s.note||'';
+ if(document.activeElement!==$('lmin'))$('lmin').value=l.min??'';if(document.activeElement!==$('lmax'))$('lmax').value=l.max??'';
+ $('sel').innerHTML='<option value="">Choose a saved sample</option>'+Object.keys(data).map(k=>`<option ${k===id?'selected':''}>${esc(k)}</option>`).join('');
+ const st=stat(s.runs.map(r=>r.t23).filter(x=>x!=null)),hasLim=l.min!=null||l.max!=null;
+ $('sn').textContent=s.runs.length;$('sm').textContent=st?fmt(st.m):'-';$('ss').textContent=st&&st.n>1?(st.sd/1000).toFixed(3)+' sec':'-';
+ $('mean').innerHTML=st?`Mean between sensors <b>${fmt(st.m)}</b>`:'';
+ $('tbl').innerHTML='<thead><tr><th>#</th><th>Time</th><th>Pass sensor 1</th><th>Between sensors</th><th>Pass sensor 2</th><th>Total</th>'+(hasLim?'<th>Check</th>':'')+'</tr></thead><tbody>'+
+  s.runs.map((r,i)=>{const q=verdict(s,r.t23);return`<tr><td>${i+1}</td><td>${new Date(r.ts).toLocaleTimeString()}</td><td>${fmt(r.t12)}</td><td class="key">${fmt(r.t23)}</td><td>${fmt(r.t34)}</td><td>${fmt(r.t14)}</td>${hasLim?`<td><span class="tag ${q}">${q==='p'?'PASS':q==='f'?'FAIL':'-'}</span></td>`:''}</tr>`}).reverse().join('')+'</tbody>';
+ $('emp').style.display=s.runs.length?'none':'block';
+}
+$('sid').oninput=()=>{resetStage();clearTimes();clock('0 min 0.000 sec','Waiting for a drop');render()};
+$('sel').onchange=e=>{if(e.target.value){$('sid').value=e.target.value;resetStage();clearTimes();clock('0 min 0.000 sec','Waiting for a drop');render()}};
+$('note').oninput=e=>{ensure().note=e.target.value;save()};
+function lim(){const s=ensure(),a=$('lmin').value,b=$('lmax').value;s.lim={min:a===''?null:+a,max:b===''?null:+b};save();render()}
+$('lmin').oninput=lim;$('lmax').oninput=lim;
+$('clr').onclick=()=>{const id=cur();if(data[id]&&confirm('Delete all readings for '+id+'?')){delete data[id];save();render()}};
+$('csv').onclick=()=>{const rows=[['sample','note','drop','time','pass1_ms','between_ms','pass2_ms','total_ms','between_min_sec','total_min_sec','check']];
+ for(const[id,s]of Object.entries(data))s.runs.forEach((r,i)=>rows.push([id,s.note||'',i+1,new Date(r.ts).toISOString(),r.t12,r.t23,r.t34,r.t14,fmt(r.t23),fmt(r.t14),{p:'PASS',f:'FAIL',n:''}[verdict(s,r.t23)]]));
+ const b=new Blob([rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ball_timer_readings.csv';a.click()};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+render();
+</script></body></html>
